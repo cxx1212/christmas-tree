@@ -1465,7 +1465,7 @@ function startWinterScene(canvas, settings = {}) {
 
   return {render(seconds,viewport) {
     const width=canvas.clientWidth,height=canvas.clientHeight;if(!width||!height)return;
-    const dpr=Math.min(window.devicePixelRatio||1,1.55,1650/Math.max(width,height));
+    const dpr=Math.min(window.devicePixelRatio||1,1.55,(Math.max(width,height)>1200?1280:2410)/Math.max(width,height));
     const rw=Math.max(1,Math.round(width*dpr)),rh=Math.max(1,Math.round(height*dpr));
     if(canvas.width!==rw || canvas.height!==rh){canvas.width=rw;canvas.height=rh;}
     const r=viewport||{left:width*.15,top:0,width:width*.85,height};
