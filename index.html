@@ -172,6 +172,13 @@ body { position: relative; font-family: var(--mono); }
 }
 
 .code-line.heart-line, .code-line.heart-line span { color: #ff9ec4; }
+/* Heart rows are a picture: never wrap them, scale the type so the widest row fits. */
+.code-line.heart-line {
+    font-size: var(--heart-type, var(--code-type));
+    line-height: calc(var(--heart-type, var(--code-type)) * 1.45);
+    min-height: calc(var(--heart-type, var(--code-type)) * 1.45);
+}
+.code-line.heart-line .line-body { white-space: pre; overflow-wrap: normal; }
 </style>
 </head>
 <body>
@@ -263,7 +270,31 @@ function startCodeDisplay(source, firstLineNumber = 1, pixelsPerSecond = 60) {
         needsMeasure = true;
         nextMeasure = 0;
     }
+    function fitHeart() {
+        let widest = 0;
+        let on = false;
+        for (const line of code) {
+            if (line.trim() === "# HEART") on = true;
+            if (on) widest = Math.max(widest, line.length);
+            if (line.trim() === "# /HEART") on = false;
+        }
+        if (!widest) return;
+        const row = cycle.querySelector(".heart-line");
+        if (!row) return;
+        const style = getComputedStyle(row);
+        const codeType = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--code-type")) || parseFloat(style.fontSize);
+        const canvas = fitHeart.canvas || (fitHeart.canvas = document.createElement("canvas"));
+        const ctx = canvas.getContext("2d");
+        ctx.font = codeType + "px " + style.fontFamily;
+        const charWidth = ctx.measureText("0000000000").width / 10;
+        const gap = parseFloat(style.columnGap) || 8;
+        const available = view.clientWidth - 2.25 * charWidth - gap - 2;
+        if (available <= 0 || !charWidth) return;
+        const fit = available / (widest * charWidth) * codeType;
+        panel.style.setProperty("--heart-type", Math.min(codeType, fit).toFixed(2) + "px");
+    }
     function fitLoop() {
+        fitHeart();
         const height = view.clientHeight;
         const newHeight = cycle.getBoundingClientRect().height;
         if (!height || !newHeight) return false;
