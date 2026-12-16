@@ -1527,7 +1527,8 @@ function startWinterScene(canvas, settings = {}) {
 
   return {render(seconds,viewport) {
     const width=canvas.clientWidth,height=canvas.clientHeight;if(!width||!height)return;
-    const dpr=Math.min(window.devicePixelRatio||1,1.55,(Math.max(width,height)>1200?1920:2410)/Math.max(width,height));
+    const cap=window.__renderCap||2560;
+    const dpr=Math.max(.5,Math.min(3,cap/Math.max(width,height)));
     const rw=Math.max(1,Math.round(width*dpr)),rh=Math.max(1,Math.round(height*dpr));
     if(canvas.width!==rw || canvas.height!==rh){canvas.width=rw;canvas.height=rh;}
     const r=viewport||{left:width*.15,top:0,width:width*.85,height};
@@ -1677,6 +1678,8 @@ function startWinterScene(canvas, settings = {}) {
   <div class="ctl-sep"></div>
   <div class="ctl-group"><span class="ctl-label">氛围</span><span class="ctl-btns" id="ctl-sky"><button data-v="night" class="on">冬夜</button><button data-v="violet">紫夜</button><button data-v="aurora">极光</button><button data-v="warm">暖雪</button></span></div>
   <div class="ctl-group"><span class="ctl-label">雪量</span><span class="ctl-btns" id="ctl-snow"><button data-v="0.35">小</button><button data-v="1" class="on">中</button><button data-v="4.8">大</button></span></div>
+  <div class="ctl-sep"></div>
+  <div class="ctl-group"><span class="ctl-label">清晰度</span><span class="ctl-btns" id="ctl-res"><button data-v="1280">720P</button><button data-v="1920">1080P</button><button data-v="2560" class="on">2K</button><button data-v="3840">4K</button></span></div>
 </div>
 <script>
 (function () {
@@ -1716,6 +1719,19 @@ function startWinterScene(canvas, settings = {}) {
   wire('ctl-density', 'density', parseFloat);
   wire('ctl-sky', 'sky');
   wire('ctl-snow', 'snow', parseFloat);
+  var resRow = document.getElementById('ctl-res');
+  function setRes(v) {
+    window.__renderCap = v;
+    try { localStorage.setItem('treeRenderCap', String(v)); } catch (e) {}
+    resRow.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', Number(x.dataset.v) === v); });
+  }
+  resRow.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    setRes(Number(b.dataset.v));
+  });
+  var savedRes = 2560;
+  try { savedRes = Number(localStorage.getItem('treeRenderCap')) || 2560; } catch (e) {}
+  setRes(savedRes);
 })();
 </script>
 
