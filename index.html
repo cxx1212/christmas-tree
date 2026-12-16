@@ -1567,11 +1567,11 @@ function startWinterScene(canvas, settings = {}) {
     const canvas = document.querySelector("#scene");
     const stats = window.winterStats = {
         frames: 0,
-        targetFPS: Math.min(60, Math.max(1, Number(settings.targetFPS) || 60)),
+        targetFPS: Math.min(240, Math.max(1, Number(window.__targetFPS) || 120)),
         measuredFPS: 0,
         ready: false
     };
-    const interval = 1000 / stats.targetFPS;
+    const interval = () => 1000 / Math.min(240, Math.max(1, Number(window.__targetFPS) || 120));
     document.querySelector("#greeting").textContent = settings.greeting;
     const tickCodeScroll = startCodeDisplay(data.source, data.firstLine, settings.codeScrollSpeed);
 
@@ -1617,9 +1617,10 @@ function startWinterScene(canvas, settings = {}) {
                 sampleStart = now;
                 sampleFrames = 0;
             }
-            nextFrame += interval;
+            const iv = interval();
+            nextFrame += iv;
             if (nextFrame <= now - 1.5) {
-                nextFrame += Math.ceil((now - nextFrame - 1.5) / interval) * interval;
+                nextFrame += Math.ceil((now - nextFrame - 1.5) / iv) * iv;
             }
         }
         request = requestAnimationFrame(animate);
@@ -1680,6 +1681,7 @@ function startWinterScene(canvas, settings = {}) {
   <div class="ctl-group"><span class="ctl-label">雪量</span><span class="ctl-btns" id="ctl-snow"><button data-v="0.35">小</button><button data-v="1" class="on">中</button><button data-v="4.8">大</button></span></div>
   <div class="ctl-sep"></div>
   <div class="ctl-group"><span class="ctl-label">清晰度</span><span class="ctl-btns" id="ctl-res"><button data-v="1280">720P</button><button data-v="1920">1080P</button><button data-v="2560" class="on">2K</button><button data-v="3840">4K</button></span></div>
+  <div class="ctl-group"><span class="ctl-label">帧率</span><span class="ctl-btns" id="ctl-fps"><button data-v="60">60</button><button data-v="120" class="on">120</button></span></div>
 </div>
 <script>
 (function () {
@@ -1732,6 +1734,19 @@ function startWinterScene(canvas, settings = {}) {
   var savedRes = 2560;
   try { savedRes = Number(localStorage.getItem('treeRenderCap')) || 2560; } catch (e) {}
   setRes(savedRes);
+  var fpsRow = document.getElementById('ctl-fps');
+  function setFps(v) {
+    window.__targetFPS = v;
+    try { localStorage.setItem('treeTargetFPS', String(v)); } catch (e) {}
+    fpsRow.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', Number(x.dataset.v) === v); });
+  }
+  fpsRow.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    setFps(Number(b.dataset.v));
+  });
+  var savedFps = 120;
+  try { savedFps = Number(localStorage.getItem('treeTargetFPS')) || 120; } catch (e) {}
+  setFps(savedFps);
 })();
 </script>
 
