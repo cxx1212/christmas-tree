@@ -174,16 +174,18 @@ body { position: relative; font-family: var(--mono); }
 }
 
 .code-line.heart-line, .code-line.heart-line span { color: #ff9ec4; }
-/* Heart rows are a picture: glowing full opacity like v18,
-   never wrap them, scale the type so the widest row fits. Tight line-height
+/* Heart rows are a picture: same opacity as the code around them;
+   the 01 letters sit a step brighter so they stand out against it.
+   Never wrap them, scale the type so the widest row fits. Tight line-height
    so the whole heart + letters can be seen on a phone at once. */
 .code-line.heart-line {
-    opacity: 1;
+    opacity: .28;
     font-size: var(--heart-type, var(--code-type));
     line-height: calc(var(--heart-type, var(--code-type)) * 1.08);
     min-height: calc(var(--heart-type, var(--code-type)) * 1.08);
 }
 .code-line.heart-line .line-body { white-space: pre; overflow-wrap: normal; }
+.code-line.letter-line { opacity: .55; }
 /* 01 letter art: glowing 1s on near-invisible 0s, so the letter shapes pop
    instead of reading as a wall of digits. */
 .code-line.heart-line .heart-one { color: #fff5fa; font-weight: 700; text-shadow: 0 0 7px #ff8fbddd, 0 0 2px #ffd3e6; }
@@ -261,6 +263,7 @@ function startCodeDisplay(source, firstLineNumber = 1, pixelsPerSecond = 60) {
         const body = document.createElement("span");
         body.className = "line-body";
         if (row.classList.contains("heart-line") && /^# [01]+$/.test(text.trim())) {
+            row.classList.add("letter-line");
             for (const run of text.matchAll(/1+|0+|[^01]+/g)) {
                 const part = document.createElement("span");
                 part.className = run[0][0] === "1" ? "heart-one" : run[0][0] === "0" ? "heart-zero" : "";
